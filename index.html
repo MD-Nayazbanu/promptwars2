@@ -7,22 +7,28 @@
     <meta name="description" content="Interactive assistant for understanding the election process.">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
+    
+    <!-- Firebase v8 Compat Libraries for Static Pages -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 </head>
 <body>
-    <!-- Toast Notifications -->
-    <div id="toast-container" class="toast-container"></div>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <div class="safety-banner">
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container" aria-live="polite" role="status"></div>
+
+    <div class="safety-banner" role="banner">
         <strong>Note:</strong> This assistant is for educational purposes only and does not support any political party or candidate.
     </div>
 
     <!-- Sticky Navigation -->
-    <nav id="navbar" class="navbar">
+    <nav id="navbar" class="navbar" aria-label="Main Navigation">
         <div class="nav-container">
-            <a href="#" class="nav-logo">ElectionPath AI</a>
-            <button class="mobile-menu-btn" id="mobile-menu-btn">☰</button>
+            <a href="#" class="nav-logo" aria-label="ElectionPath AI Home">ElectionPath AI</a>
+            <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle mobile menu" aria-expanded="false">☰</button>
             <ul class="nav-links" id="nav-links">
-                <li><a href="#" data-section="dashboard" class="nav-link active">Dashboard</a></li>
+                <li><a href="#" data-section="dashboard" class="nav-link active" aria-current="page">Dashboard</a></li>
                 <li><a href="#" data-section="roles" class="nav-link">Learning Path</a></li>
                 <li><a href="#" data-section="timeline-section" class="nav-link">Election Process</a></li>
                 <li><a href="#" data-section="assistant" class="nav-link">Assistant</a></li>
@@ -35,21 +41,22 @@
         </div>
     </nav>
 
-    <header class="hero">
+    <header class="hero" role="banner">
         <div class="container">
             <h1>ElectionPath AI</h1>
             <p class="subtitle">Interactive civic education dashboard for understanding the election process</p>
+            <p class="mission-statement mt-2"><strong>Mission:</strong> This assistant helps users understand election steps, timelines, and responsibilities through interactive learning.</p>
         </div>
     </header>
 
-    <main class="container">
+    <main id="main-content" class="container">
         
-        <div id="progress-tracker" class="card mb-4 mt-4">
+        <div id="progress-tracker" class="card mb-4 mt-4" aria-label="Progress Tracker">
             <h3>My Election Journey</h3>
-            <div class="progress-bar-container mt-2">
+            <div class="progress-bar-container mt-2" aria-hidden="true">
                 <div class="progress-bar" id="journey-progress" style="width: 0%"></div>
             </div>
-            <p id="progress-text" class="text-muted mt-2">0% Completed</p>
+            <p id="progress-text" class="text-muted mt-2" aria-live="polite">0% Completed</p>
             <div class="progress-steps mt-2">
                 <span class="step badge-outline" id="step-role">Role Guide</span>
                 <span class="step badge-outline" id="step-timeline">Timeline</span>
@@ -61,51 +68,70 @@
         </div>
 
         <!-- 1. Dashboard Overview -->
-        <section id="dashboard" class="section fade-in">
-            <h2>1. Dashboard</h2>
+        <section id="dashboard" class="section fade-in" aria-labelledby="dash-title">
+            <h2 id="dash-title">1. Dashboard</h2>
+
+            <!-- Cloud Sync & Google Services Panel -->
+            <article class="card bg-light mb-4 mt-4" id="cloud-sync-panel">
+                <h3>☁️ Google Services Integration</h3>
+                <div id="firebase-status" class="alert alert-warning mt-2" role="status" aria-live="polite">
+                    <strong>Firebase Status:</strong> Checking...
+                </div>
+                <p class="text-muted text-sm mt-2">
+                    <strong>Google Services Used:</strong> This app leverages Firebase Firestore to securely save and load your learning progress across sessions, and Google Calendar compatible `.ics` files for smart reminders.
+                </p>
+                <div class="alert alert-info mt-2">
+                    <strong>Privacy Note:</strong> Firebase is used <em>strictly</em> to save your learning progress (quiz scores, completed steps). We <strong>do not</strong> collect political preferences, voting choices, or uploaded images. Images are processed locally and NEVER saved.
+                </div>
+                <div class="btn-group mt-4">
+                    <button id="btn-save-progress" class="btn primary-btn btn-sm">Save Progress</button>
+                    <button id="btn-load-progress" class="btn secondary-btn btn-sm">Load Progress</button>
+                    <button id="btn-clear-progress" class="btn outline-btn btn-sm">Clear Saved Data</button>
+                </div>
+            </article>
 
             <!-- Did You Know Fact -->
-            <div class="fact-card mb-4" id="fact-card">
+            <article class="fact-card mb-4" id="fact-card" aria-live="polite">
                 <h4>💡 Did You Know?</h4>
                 <p id="fact-text">Loading...</p>
-                <button id="refresh-fact" class="btn outline-btn btn-sm mt-2">New Fact</button>
-            </div>
+                <button id="refresh-fact" class="btn outline-btn btn-sm mt-2" aria-label="Load a new fact">New Fact</button>
+            </article>
 
             <h3 class="mt-4 mb-2">Quick Access</h3>
             <div class="quick-access-grid">
                 <a href="#" data-section="roles" class="quick-card primary-card relative">
                     <span id="hint-pulse" class="pulse-ring"></span>
-                    <div class="card-icon">📚</div>
+                    <div class="card-icon" aria-hidden="true">📚</div>
                     <h4>Start Learning</h4>
                     <p>Select your role and get a custom guide.</p>
                 </a>
                 <a href="#" data-section="timeline-section" class="quick-card">
-                    <div class="card-icon">⏳</div>
+                    <div class="card-icon" aria-hidden="true">⏳</div>
                     <h4>Election Timeline</h4>
                     <p>See the step-by-step process of elections.</p>
                 </a>
                 <a href="#" data-section="assistant" class="quick-card">
-                    <div class="card-icon">🤖</div>
+                    <div class="card-icon" aria-hidden="true">🤖</div>
                     <h4>Ask Assistant</h4>
                     <p>Chat with our AI to get immediate answers.</p>
                 </a>
                 <a href="#" data-section="quiz" class="quick-card">
-                    <div class="card-icon">🎯</div>
+                    <div class="card-icon" aria-hidden="true">🎯</div>
                     <h4>Take Quiz</h4>
                     <p>Test your election knowledge.</p>
                 </a>
                 <a href="#" data-section="checklist-section" class="quick-card">
-                    <div class="card-icon">✅</div>
+                    <div class="card-icon" aria-hidden="true">✅</div>
                     <h4>Generate Checklist</h4>
                     <p>Track your preparation tasks.</p>
                 </a>
                 <a href="#" data-section="badge" class="quick-card">
-                    <div class="card-icon">🏅</div>
+                    <div class="card-icon" aria-hidden="true">🏅</div>
                     <h4>Create Civic Badge</h4>
                     <p>Generate your responsible voter badge.</p>
                 </a>
                 <a href="#" data-section="reminders-section" class="quick-card">
-                    <div class="card-icon">📅</div>
+                    <div class="card-icon" aria-hidden="true">📅</div>
                     <h4>Export Reminders</h4>
                     <p>Get ICS polling day reminders.</p>
                 </a>
@@ -113,8 +139,8 @@
         </section>
 
         <!-- 2. Role-Based Learning -->
-        <section id="roles" class="card section fade-in mt-4">
-            <h2>2. Role-Based Learning</h2>
+        <section id="roles" class="card section fade-in mt-4" aria-labelledby="roles-title">
+            <h2 id="roles-title">2. Role-Based Learning</h2>
             <p>Select your role to see a customized guide to the election process.</p>
             <div class="role-grid mt-4">
                 <button class="btn outline-btn role-btn" data-role="first-time">First-time Voter</button>
@@ -122,15 +148,16 @@
                 <button class="btn outline-btn role-btn" data-role="citizen">General Citizen</button>
                 <button class="btn outline-btn role-btn" data-role="candidate">Candidate</button>
             </div>
-            <div id="role-content" class="role-details hidden mt-4">
+            <div id="role-error" class="alert alert-danger hidden mt-2" aria-live="polite"></div>
+            <article id="role-content" class="role-details hidden mt-4" aria-live="polite">
                 <h3 id="role-title"></h3>
                 <div id="role-steps"></div>
-            </div>
+            </article>
         </section>
 
         <!-- 3. Election Process Timeline -->
-        <section id="timeline-section" class="card section fade-in mt-4">
-            <h2>3. Election Process Timeline</h2>
+        <section id="timeline-section" class="card section fade-in mt-4" aria-labelledby="timeline-title">
+            <h2 id="timeline-title">3. Election Process Timeline</h2>
             <p>Click a step to expand details about how an election unfolds.</p>
             <div class="timeline mt-4" id="timeline-container">
                 <!-- Injected via JS as accordions -->
@@ -138,44 +165,46 @@
         </section>
 
         <!-- 4. Interactive Assistant -->
-        <section id="assistant" class="card section fade-in mt-4">
-            <h2>4. Interactive Assistant</h2>
+        <section id="assistant" class="card section fade-in mt-4" aria-labelledby="assistant-title">
+            <h2 id="assistant-title">4. Interactive Assistant</h2>
             <div class="chat-container mt-4">
-                <div id="chat-messages" class="chat-messages">
+                <div id="chat-messages" class="chat-messages" aria-live="polite" role="log">
                     <div class="message bot">Hello! I am ElectionPath AI. Ask me anything about the election process, or select a quick topic below.</div>
                 </div>
-                <div class="quick-replies">
+                <div class="quick-replies" aria-label="Quick replies">
                     <button class="quick-btn">I am voting for the first time</button>
                     <button class="quick-btn">I want to check if I am eligible</button>
                     <button class="quick-btn">What happens on polling day?</button>
                 </div>
+                <div id="chat-error" class="alert alert-danger hidden mt-2 text-sm mx-4" aria-live="polite"></div>
                 <div class="chat-input-wrapper">
-                    <input type="text" id="chat-input" placeholder="Ask about registration, EVM, timeline...">
-                    <button id="chat-send" class="btn primary-btn">Send</button>
+                    <label for="chat-input" class="sr-only">Ask a question</label>
+                    <input type="text" id="chat-input" placeholder="Ask about registration, EVM, timeline..." aria-label="Ask a question">
+                    <button id="chat-send" class="btn primary-btn" aria-label="Send Message">Send</button>
                 </div>
             </div>
         </section>
 
         <!-- 5. Election Journey Simulator -->
-        <section id="simulator" class="card section fade-in mt-4">
-            <h2>5. Election Journey Simulator</h2>
+        <section id="simulator" class="card section fade-in mt-4" aria-labelledby="sim-title">
+            <h2 id="sim-title">5. Election Journey Simulator</h2>
             <p>Learn the election process by making active decisions at each stage.</p>
             
             <div id="sim-active-area" class="mt-4">
                 <div class="quiz-status">Step <span id="sim-current-step">1</span> of <span id="sim-total-steps">4</span></div>
-                <div class="quiz-progress-bar mt-2"><div class="quiz-progress-fill" id="sim-progress-fill" style="width:25%"></div></div>
+                <div class="quiz-progress-bar mt-2" aria-hidden="true"><div class="quiz-progress-fill" id="sim-progress-fill" style="width:25%"></div></div>
                 
-                <div id="sim-step-card" class="sim-step-card mt-4">
+                <article id="sim-step-card" class="sim-step-card mt-4" aria-live="polite">
                     <h3 id="sim-question" class="mb-4"></h3>
                     <div id="sim-options" class="sim-options"></div>
-                </div>
+                </article>
                 
-                <div id="sim-feedback-box" class="alert hidden mt-4"></div>
+                <div id="sim-feedback-box" class="alert hidden mt-4" aria-live="polite"></div>
                 <button id="sim-next-btn" class="btn primary-btn mt-4 hidden">Continue Journey</button>
             </div>
 
-            <div id="sim-summary-area" class="hidden mt-4 text-center">
-                <div class="result-icon">🎓</div>
+            <div id="sim-summary-area" class="hidden mt-4 text-center" aria-live="polite">
+                <div class="result-icon" aria-hidden="true">🎓</div>
                 <h3 id="sim-summary-title" class="mt-2"></h3>
                 <div id="sim-summary-stats" class="mt-2 mb-4 text-muted"></div>
                 <div id="sim-learning-points" class="sim-learning-points text-left mt-4 mb-4"></div>
@@ -184,19 +213,19 @@
         </section>
 
         <!-- 6. Quiz Mode -->
-        <section id="quiz" class="card section fade-in mt-4">
-            <h2>6. Quiz Mode</h2>
+        <section id="quiz" class="card section fade-in mt-4" aria-labelledby="quiz-title">
+            <h2 id="quiz-title">6. Quiz Mode</h2>
             <p>Test your knowledge of the election process.</p>
             <div id="quiz-area" class="mt-4">
                 <div class="quiz-status">Question <span id="current-q-num">1</span> of 5</div>
-                <div class="quiz-progress-bar mt-2"><div class="quiz-progress-fill" id="quiz-progress-fill" style="width:20%"></div></div>
-                <h3 id="quiz-question" class="mt-4"></h3>
+                <div class="quiz-progress-bar mt-2" aria-hidden="true"><div class="quiz-progress-fill" id="quiz-progress-fill" style="width:20%"></div></div>
+                <h3 id="quiz-question" class="mt-4" aria-live="polite"></h3>
                 <div id="quiz-options" class="quiz-options mt-4"></div>
-                <div id="quiz-explanation-box" class="alert hidden mt-4"></div>
+                <div id="quiz-explanation-box" class="alert hidden mt-4" aria-live="polite"></div>
                 <button id="quiz-next-btn" class="btn primary-btn mt-4 hidden">Next Question</button>
             </div>
-            <div id="quiz-result-area" class="hidden mt-4 text-center">
-                <div class="result-icon">🏆</div>
+            <div id="quiz-result-area" class="hidden mt-4 text-center" aria-live="polite">
+                <div class="result-icon" aria-hidden="true">🏆</div>
                 <h3 id="quiz-score-title" class="mt-2"></h3>
                 <p id="quiz-explanation" class="text-muted mt-2"></p>
                 <button id="quiz-restart" class="btn mt-4">Restart Quiz</button>
@@ -204,78 +233,90 @@
         </section>
 
         <!-- 7. Readiness Score and Checklist -->
-        <section id="checklist-section" class="card section fade-in mt-4">
-            <h2>7. Readiness Score and Checklist</h2>
+        <section id="checklist-section" class="card section fade-in mt-4" aria-labelledby="checklist-title">
+            <h2 id="checklist-title">7. Readiness Score and Checklist</h2>
             
-            <div id="readiness" class="readiness-box mb-4 p-4 border-rounded bg-light mt-4">
+            <div id="readiness" class="readiness-box mb-4 p-4 border-rounded bg-light mt-4" aria-live="polite">
                 <h3 class="mb-2">Your Election Readiness: <span id="overall-score" class="highlight">0%</span></h3>
                 <div class="score-breakdown">
                     <div class="score-item">
                         <span>Awareness</span>
-                        <div class="mini-bar"><div class="mini-progress" id="score-awareness" style="width: 0%"></div></div>
+                        <div class="mini-bar" aria-hidden="true"><div class="mini-progress" id="score-awareness" style="width: 0%"></div></div>
                     </div>
                     <div class="score-item">
                         <span>Preparation</span>
-                        <div class="mini-bar"><div class="mini-progress" id="score-preparation" style="width: 0%"></div></div>
+                        <div class="mini-bar" aria-hidden="true"><div class="mini-progress" id="score-preparation" style="width: 0%"></div></div>
                     </div>
                     <div class="score-item">
                         <span>Understanding</span>
-                        <div class="mini-bar"><div class="mini-progress" id="score-understanding" style="width: 0%"></div></div>
+                        <div class="mini-bar" aria-hidden="true"><div class="mini-progress" id="score-understanding" style="width: 0%"></div></div>
                     </div>
                 </div>
             </div>
 
             <h3 class="mt-4 mb-2">Smart Checklist</h3>
             <div class="checklist-items" id="checklist-container">
-                <label class="check-item"><input type="checkbox" class="task-check"> <span>Register as a voter</span></label>
-                <label class="check-item"><input type="checkbox" class="task-check"> <span>Verify name in electoral roll</span></label>
-                <label class="check-item"><input type="checkbox" class="task-check"> <span>Keep valid ID ready (e.g. Voter ID)</span></label>
-                <label class="check-item"><input type="checkbox" class="task-check"> <span>Know your polling booth location</span></label>
+                <label class="check-item"><input type="checkbox" class="task-check" aria-label="Register as a voter"> <span>Register as a voter</span></label>
+                <label class="check-item"><input type="checkbox" class="task-check" aria-label="Verify name in electoral roll"> <span>Verify name in electoral roll</span></label>
+                <label class="check-item"><input type="checkbox" class="task-check" aria-label="Keep valid ID ready"> <span>Keep valid ID ready (e.g. Voter ID)</span></label>
+                <label class="check-item"><input type="checkbox" class="task-check" aria-label="Know your polling booth location"> <span>Know your polling booth location</span></label>
             </div>
         </section>
 
         <!-- 8. Smart Reminders -->
-        <section id="reminders-section" class="card section fade-in mt-4">
-            <h2>8. Smart Reminders</h2>
+        <section id="reminders-section" class="card section fade-in mt-4" aria-labelledby="reminders-title">
+            <h2 id="reminders-title">8. Smart Reminders</h2>
             <p>Ensure you don't miss the important dates by exporting reminders to your calendar.</p>
             <button id="export-ics" class="btn secondary-btn mt-4">Export Polling Day Reminder (.ics)</button>
         </section>
 
         <!-- 9. Civic Participation Badge -->
-        <section id="badge" class="card section fade-in mt-4">
-            <h2>9. Civic Participation Badge</h2>
+        <section id="badge" class="card section fade-in mt-4" aria-labelledby="badge-title">
+            <h2 id="badge-title">9. Civic Participation Badge</h2>
             <p>Generate a "Responsible Voter Badge" to mark your participation.</p>
             <div class="alert alert-warning mt-2">
-                <strong>Privacy Note:</strong> Your image is processed locally in your browser and is not uploaded to any server. This is a self-declared participation feature for awareness purposes only.
+                <strong>Security & Privacy Note:</strong> Your image is strictly processed <strong>locally in your browser</strong>. It is NEVER uploaded to any server or cloud database. Ensure your file is an image (JPG/PNG) under 2MB.
             </div>
+            <div id="badge-error" class="alert alert-danger hidden mt-4" aria-live="polite"></div>
+            
             <div class="badge-upload mt-4">
-                <input type="file" id="image-upload" accept="image/*" class="file-input">
-                <label for="image-upload" class="btn outline-btn">Choose Image</label>
-                <span id="file-name" class="ml-2 text-muted">No file chosen</span>
+                <label for="image-upload" class="sr-only">Upload photo for badge</label>
+                <input type="file" id="image-upload" accept="image/png, image/jpeg" class="file-input" aria-label="Upload photo for badge">
+                <label for="image-upload" class="btn outline-btn" tabindex="0" role="button">Choose Image</label>
+                <span id="file-name" class="ml-2 text-muted" aria-live="polite">No file chosen</span>
             </div>
             
             <div id="badge-preview" class="hidden mt-4">
-                <img id="preview-img" src="" alt="Preview" style="max-width: 150px; border-radius: 8px; border: 2px solid var(--border);">
+                <img id="preview-img" src="" alt="Badge Photo Preview" style="max-width: 150px; border-radius: 8px; border: 2px solid var(--border);">
             </div>
 
             <button id="generate-badge" class="btn success-btn mt-4" disabled>Mark as Completed Voting & Generate Badge</button>
             
-            <div id="badge-loader" class="hidden mt-4 text-center">
-                <div class="spinner"></div>
+            <div id="badge-loader" class="hidden mt-4 text-center" aria-live="polite">
+                <div class="spinner" aria-hidden="true"></div>
                 <p class="text-muted mt-2">Generating your official badge...</p>
             </div>
 
             <div id="canvas-wrapper" class="hidden mt-4 text-center fade-in">
-                <canvas id="badge-canvas" width="400" height="400"></canvas>
+                <canvas id="badge-canvas" width="400" height="400" aria-label="Generated Civic Badge"></canvas>
                 <br>
                 <button id="download-badge" class="btn mt-4">Download Badge</button>
             </div>
         </section>
+
     </main>
 
-    <footer>
-        <div class="container text-center text-muted py-4">
+    <footer role="contentinfo">
+        <div class="container text-center text-muted py-4 border-top mt-4">
             <p>&copy; ElectionPath AI. Built for the PromptWars Challenge.</p>
+            
+            <!-- Testing Panel (Footer) -->
+            <div class="test-panel mt-4 pt-4 border-top">
+                <h4>App Diagnostics</h4>
+                <p class="text-sm">Run automated checks to ensure all logic and UI elements are functioning.</p>
+                <button id="btn-run-tests" class="btn outline-btn btn-sm mt-2">Run App Checks</button>
+                <div id="test-results" class="alert alert-info hidden mt-2 text-left" aria-live="polite"></div>
+            </div>
         </div>
     </footer>
 
@@ -283,5 +324,6 @@
     <button id="back-to-top" class="back-to-top" aria-label="Back to top">↑</button>
 
     <script src="script.js"></script>
+    <script src="tests.js"></script>
 </body>
 </html>
